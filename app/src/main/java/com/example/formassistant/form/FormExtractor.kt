@@ -1,5 +1,7 @@
 package com.example.formassistant.form
 
+import com.example.formassistant.llm.GenerationResult
+import com.example.formassistant.llm.InferenceStats
 import com.example.formassistant.llm.LocalLlm
 import org.json.JSONObject
 
@@ -12,6 +14,9 @@ data class PersonForm(
     val email: String = "",
 )
 
+/** Çıkarım sonucu: doldurulmuş form ve bu çıkarımın ölçümleri. */
+data class Extraction(val form: PersonForm, val stats: InferenceStats)
+
 object FormExtractor {
 
     private val SYSTEM_PROMPT = """
@@ -22,9 +27,9 @@ object FormExtractor {
     """.trimIndent()
 
     /** Metinden formu çıkarır. Model çıktısı kaynak metinle doğrulanır. */
-    suspend fun extract(llm: LocalLlm, sourceText: String): PersonForm {
-        val raw = llm.generate(SYSTEM_PROMPT, sourceText)
-        return parse(raw, sourceText)
+    suspend fun extract(llm: LocalLlm, sourceText: String): Extraction {
+        val result: GenerationResult = llm.generate(SYSTEM_PROMPT, sourceText)
+        return Extraction(form = parse(result.text, sourceText), stats = result.stats)
     }
 
     /**
