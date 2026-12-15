@@ -1,0 +1,14 @@
+# Gradle / Android build çıktıları
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.DS_Store
+
+# Model dosyaları (büyük; repoya eklenmez)
+*.litertlm
+*.task
+*.bin
+.kotlin/
